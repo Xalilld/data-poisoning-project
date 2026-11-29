@@ -63,7 +63,7 @@ def freeze(result_dir):
     validate_analysis(result_dir)
     files = sorted(p for p in result_dir.rglob("*") if p.is_file())
     code_files = sorted((ROOT / "experiments").glob("*final*.py"))
-    outside = [ROOT / "README.md", ROOT / "notes/semaine8.md", *code_files]
+    outside = [ROOT / "README.md", *code_files]
     # Les empreintes des sources du calcul restent vérifiables sans recopier src/ dans le livrable.
     references = {relative: value for relative, value in manifest["source_sha256"].items()}
     references.update({str(p.relative_to(ROOT)).replace("\\", "/"): sha256(p) for p in outside})

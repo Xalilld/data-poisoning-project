@@ -1,5 +1,17 @@
 """Semaine 7 complète : P1/P2, quatre taux, Clean/Poisoned/Cleaned."""
 
+import sys as _sys
+from pathlib import Path as _Path
+_experiments = _Path(__file__).resolve().parents[1]
+_root = _experiments.parent
+_sys.path[:0] = [
+    str(_experiments),
+    str(_experiments / 'complementary'),
+    str(_root / 'src'),
+    str(_root),
+]
+
+
 import argparse
 import hashlib
 import json

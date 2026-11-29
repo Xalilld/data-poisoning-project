@@ -1,8 +1,21 @@
 """Tests d'intégration de la matrice complète, sur données synthétiques."""
+
+import sys as _sys
+from pathlib import Path as _Path
+_experiments = _Path(__file__).resolve().parents[1]
+_root = _experiments.parent
+_sys.path[:0] = [
+    str(_experiments),
+    str(_experiments / 'complementary'),
+    str(_root / 'src'),
+    str(_root),
+]
+
 import unittest
 from tempfile import TemporaryDirectory
 from pathlib import Path
 from unittest.mock import patch
+from joblib import parallel_backend
 
 import numpy as np
 import pandas as pd
@@ -19,10 +32,11 @@ class MatrixTests(unittest.TestCase):
         original = df.copy(deep=True)
         FITS.clear()
         checkpoints = []
-        results, detection, audit, splits = experiment.run_matrix(
-            df, {"LR": factory, "second": factory}, factory,
-            lambda attack, rate, r, d, a: checkpoints.append((attack, rate, len(r), len(d), len(a))),
-        )
+        with parallel_backend("threading", n_jobs=1):
+            results, detection, audit, splits = experiment.run_matrix(
+                df, {"LR": factory, "second": factory}, factory,
+                lambda attack, rate, r, d, a: checkpoints.append((attack, rate, len(r), len(d), len(a))),
+            )
         pd.testing.assert_frame_equal(df, original)
         self.assertEqual(len(checkpoints), 8)
         self.assertEqual(len(results), 48)

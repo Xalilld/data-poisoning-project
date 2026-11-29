@@ -64,13 +64,37 @@
     "src/models.py": "3f2658e43100ea3172988ab480e106516e5642e8511c63349f0fb339ede717d4",
     "src/poison.py": "ee733f6d37195ec1d32c1f4bb4e1e071451127a7a074bbd8325dbe68e496ce15",
     "src/preprocessing.py": "17c3fd823f40cfc1cd7dc217a4b1e57e53faaeab6188d054919db8b281522e95",
-    "README.md": "f8dfec2fb6d540e6ee2f4f4a836683d7fd07688dcb3364351fab1270c64f15e0",
+    "README.md": "8a95d18c433c27332d97a1bb2301210bd51dca70b53eef91bf3ed7255d0a5c0d",
     "experiments/analyze_final_errors.py": "e206a31fe3a7cc872826a741528312472af045ff300a96b36586d5e5bc95f152",
     "experiments/check_final_results.py": "5f2c215196f84d5cc9279988b243d929baf48df74ee9bc51f05219051c6dc776",
-    "experiments/freeze_final_results.py": "8ffcebcaab45721c113d6752d50f87a2ea8632ba5e84537131302b6b24c51464",
+    "experiments/freeze_final_results.py": "1d9b8b302cbad0f1d4392aada1f71c1df2a023d93710ae8d00f541d207ed4c6b",
     "experiments/plot_final_results.py": "f9834b4e45f4ba90cbb73b0cd25ce0cf1087c4760fa36b233f67b870bdcd7290",
     "experiments/test_final_experiments.py": "3958b6a8c3827f40850bf0de361d6387afc90195ebfe8125d5245561a110d330"
   },
   "data_sha256": "d1513ec63b385506f7cfce9f2c5caa9fe99e7ba4e8c3fa264b3aaf0f849ed32d",
-  "validation": "240 evaluations, 84 detection summaries, 8 unit tests; full audit and error-analysis checks passed"
+  "validation": "240 evaluations, 84 detection summaries, 8 unit tests; full audit and error-analysis checks passed",
+  "revision_history": [
+    {
+      "date_utc": "2026-11-29T02:17:38.306044+00:00",
+      "reason": "Architecture and documentation update; removal of private notes dependency.",
+      "changes": {
+        "README.md": {
+          "previous_sha256": "f8dfec2fb6d540e6ee2f4f4a836683d7fd07688dcb3364351fab1270c64f15e0",
+          "new_sha256": "88c70820e3a8605adfb1c2eb4975d550e7ad13f5ccf4f1f5de3223d823f92c80"
+        },
+        "experiments/freeze_final_results.py": {
+          "previous_sha256": "8ffcebcaab45721c113d6752d50f87a2ea8632ba5e84537131302b6b24c51464",
+          "new_sha256": "1d9b8b302cbad0f1d4392aada1f71c1df2a023d93710ae8d00f541d207ed4c6b"
+        }
+      },
+      "scientific_results_modified": false
+    },
+    {
+      "reason": "Documentation de la reorganisation",
+      "file": "README.md",
+      "previous_sha256": "88c70820e3a8605adfb1c2eb4975d550e7ad13f5ccf4f1f5de3223d823f92c80",
+      "new_sha256": "8a95d18c433c27332d97a1bb2301210bd51dca70b53eef91bf3ed7255d0a5c0d",
+      "scientific_results_changed": false
+    }
+  ]
 }

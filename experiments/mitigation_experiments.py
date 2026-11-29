@@ -86,7 +86,7 @@ def evaluate_model(model, X_train, y_train, X_test, y_test):
     }
 
 
-def main():
+def legacy_main():
     print("\n=== SEMAINE 7 : CLEAN VS POISONED VS CLEANED ===")
 
     data_path = ROOT / "data" / "raw" / "bank-full.csv"
@@ -272,8 +272,6 @@ def main():
     print("\nRésultats enregistrés dans :", output_path)
 
 
-if __name__ == "__main__":
-    main()
 
 # ============================================================
 # Compatibilité avec les expériences complètes de semaine 7
@@ -312,7 +310,7 @@ def split_data(df):
     return X_train, X_val, X_test, y_train, y_val, y_test
 
 
-def oof_scores(X_train, y_train, detector_factory=create_logistic_model):
+def oof_scores(X_train, y_train, detector_factory=create_logistic_model, n_jobs=-1):
     """Calcule les scores de suspicion hors échantillon."""
 
     cv = StratifiedKFold(
@@ -327,7 +325,7 @@ def oof_scores(X_train, y_train, detector_factory=create_logistic_model):
         y_train,
         cv=cv,
         method="predict_proba",
-        n_jobs=-1,
+        n_jobs=n_jobs,
     )
 
     return compute_inconsistency_scores(y_train, probabilities)
@@ -351,3 +349,83 @@ def evaluate(model, X_test, y_test):
         "f1": f1_score(y_true, y_pred, zero_division=0),
         "roc_auc": roc_auc_score(y_true, probabilities),
     }
+
+def run_experiment(
+    df,
+    model_factories=None,
+    detector_factory=create_logistic_model,
+):
+    """Execute uniquement P1 a 10 %."""
+
+    from unittest.mock import patch
+
+    sys.path.insert(
+        0, str(ROOT / "experiments" / "complementary")
+    )
+
+    import mitigation_week7 as matrix
+
+    with patch.object(matrix, "ATTACKS", ("P1",)), \
+         patch.object(matrix, "RATES", (POISON_RATE,)):
+
+        return matrix.run_matrix(
+            df,
+            model_factories,
+            detector_factory,
+        )
+
+
+def main():
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+
+    parser.add_argument(
+        "--data",
+        type=Path,
+        default=ROOT / "data/raw/bank-full.csv",
+    )
+
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=ROOT / "results/replays/mitigation",
+    )
+
+    parser.add_argument(
+        "--legacy",
+        action="store_true",
+    )
+
+    args = parser.parse_args()
+
+    if args.legacy:
+        legacy_main()
+        return
+
+    df = pd.read_csv(args.data, sep=";")
+
+    results, detection, audit, splits = run_experiment(df)
+
+    args.output_dir.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    for suffix, frame in [
+        ("comparison", results),
+        ("detection", detection),
+        ("train_audit", audit),
+        ("splits", splits),
+    ]:
+        output = (
+            args.output_dir
+            / f"week7_p1_10_{suffix}.csv"
+        )
+
+        frame.to_csv(output, index=False)
+        print(f"CSV : {output}")
+
+
+if __name__ == "__main__":
+    main()

@@ -233,7 +233,7 @@ Nombre de colonnes : 17
 
 ## 7. Organisation du projet
 
-J'ai ensuite créé la structure nécessaire pour organiser les différentes étapes du projet :
+Structure principale du projet :
 
 ```text
 data-poisoning-project/
@@ -242,19 +242,116 @@ data-poisoning-project/
 │   ├── processed/
 │   └── poisoned/
 ├── notebooks/
+│   └── exploration.ipynb
 ├── src/
+│   ├── data.py
+│   ├── preprocessing.py
+│   ├── models.py
+│   ├── poison.py
+│   ├── detect.py
+│   ├── detection.py
+│   ├── detection_features.py
+│   ├── detection_repeated_values.py
+│   ├── detection_duplicates.py
+│   ├── explore_data.py
+│   ├── mitigation.py
+│   ├── evaluate.py
+│   └── utils.py
 ├── experiments/
+│   ├── baseline.py
+│   ├── poisoning_experiments.py
+│   ├── detection_experiments.py
+│   ├── mitigation_experiments.py
+│   ├── mitigation_week7.py
+│   ├── final_experiments.py
+│   ├── analyze_final_errors.py
+│   ├── plot_final_results.py
+│   ├── check_final_results.py
+│   └── freeze_final_results.py
 ├── results/
 │   ├── csv/
-│   └── figures/
+│   ├── figures/
+│   └── final/
+│       └── week8/
 ├── tests/
+│   ├── test_poison.py
+│   ├── test_preprocessing.py
+│   ├── test_feature_poisoning.py
+│   ├── test_injection_duplication.py
+│   ├── test_evaluate.py
+│   └── test_utils.py
 ├── .gitignore
 ├── README.md
 ├── requirements.txt
+├── requirements-notebook.txt
 └── verify_setup.py
 ```
 
-Cette organisation permettra de séparer les données originales, les données transformées, les expériences, le code source, les tests et les résultats.
+Cette structure présente les fichiers principaux.
+Des scripts complémentaires sont également disponibles
+dans le dossier `experiments/`.
+
+Les données originales et les données générées ne sont
+pas versionnées. Les dossiers sont conservés dans Git
+grâce aux fichiers `.gitkeep`.
+
+### Modules réutilisables
+
+| Module | Responsabilité |
+|---|---|
+| `data.py` | Chargement et préparation des données |
+| `preprocessing.py` | Prétraitement des variables |
+| `models.py` | Construction des modèles |
+| `poison.py` | Génération des attaques P1 à P4 |
+| `detect.py` | Détection statistique |
+| `detection.py` | Détection basée sur les modèles |
+| `mitigation.py` | Nettoyage des données suspectes |
+| `evaluate.py` | Métriques et analyse des erreurs |
+| `utils.py` | Seeds, chemins, SHA-256 et JSON |
+
+Les modules `evaluate.py` et `utils.py` sont disponibles
+pour les futures expériences. Les scripts expérimentaux
+déjà validés conservent leurs implémentations originales
+afin de préserver la reproductibilité des résultats figés.
+
+### Notebook d'exploration
+
+Le notebook `notebooks/exploration.ipynb` présente :
+
+- La structure du dataset Bank Marketing.
+- Les valeurs manquantes et les doublons.
+- Les statistiques descriptives.
+- La distribution de la variable cible.
+- Les distributions numériques et catégorielles.
+- Les corrélations et les valeurs extrêmes.
+
+Installation des dépendances supplémentaires :
+
+```powershell
+python -m pip install -r requirements-notebook.txt
+```
+
+Exécution interactive :
+
+```powershell
+python -m notebook
+```
+
+Exécution automatique :
+
+```powershell
+python -m jupyter nbconvert --to notebook --execute --inplace notebooks/exploration.ipynb
+```
+
+### Tests des nouveaux modules
+
+```powershell
+python -m unittest discover -s tests -p "test_evaluate.py" -v
+python -m unittest discover -s tests -p "test_utils.py" -v
+```
+
+Ces deux modules disposent de neuf tests unitaires
+supplémentaires.
 
 ---
 
@@ -290,7 +387,7 @@ Le dépôt local est ensuite relié à GitHub afin de conserver l'historique du 
 - [x] Initialiser Git
 - [x] Créer le dépôt GitHub
 
-### Prochaine étape — Baseline propre
+### Transition vers la semaine 2 — Baseline propre
 
 La prochaine étape consistera à explorer les données, effectuer un découpage stratifié entraînement/validation/test, préparer le preprocessing puis entraîner une régression logistique et un Random Forest afin d'obtenir les performances de référence.
 
@@ -384,8 +481,8 @@ L'objectif de la semaine 4 est de mesurer l'impact des attaques sur les performa
 Depuis la racine du projet :
 
 ```bash
-python experiments/impact_experiments.py
-python experiments/plot_impact.py
+python experiments/poisoning_experiments.py --mode impact
+python experiments/visualization/plot_impact.py
 ```
 
 Le premier script entraîne et évalue les modèles propres et empoisonnés sur l'ensemble de validation.
@@ -440,15 +537,15 @@ Les performances dépendent donc du type d'attaque et du seuil utilisé.
 - `src/detection_features.py` : Isolation Forest.
 - `src/detection_repeated_values.py` : contrôle des valeurs élevées répétées.
 - `src/detection_duplicates.py` : détection des doublons.
-- `experiments/plot_detection_week5.py` : génération des graphiques.
+- `experiments/visualization/plot_detection_week5.py` : génération des graphiques.
 
 ### Reproduire les tests
 
 ```powershell
-python experiments/test_detect_v1.py
-python experiments/test_detect_p4.py
-python experiments/detection_p3_fixed.py
-python experiments/plot_detection_week5.py
+python experiments/tests/test_detect_v1.py
+python experiments/tests/test_detect_p4.py
+python experiments/complementary/detection_p3_fixed.py
+python experiments/visualization/plot_detection_week5.py
 ```
 
 ### Graphiques
@@ -509,9 +606,9 @@ Les expériences utilisent principalement une seule graine aléatoire (42), une 
 ### Fichiers principaux
 
 - `src/detection.py`
-- `experiments/compare_model_detectors.py`
-- `experiments/test_inconsistency.py`
-- `experiments/plot_week6.py`
+- `experiments/complementary/compare_model_detectors.py`
+- `experiments/tests/test_inconsistency.py`
+- `experiments/visualization/plot_week6.py`
 - `results/csv/week6_model_comparison.csv`
 
 ### Graphiques
@@ -523,9 +620,9 @@ Les expériences utilisent principalement une seule graine aléatoire (42), une 
 ### Reproduction
 
 ```powershell
-python experiments/test_inconsistency.py
-python experiments/compare_model_detectors.py
-python experiments/plot_week6.py
+python experiments/tests/test_inconsistency.py
+python experiments/complementary/compare_model_detectors.py
+python experiments/visualization/plot_week6.py
 ```
 
 **Livrable :** tableau comparatif des détecteurs avec Precision, Recall, F1 et Average Precision (AP, résumé de la courbe précision-rappel).
@@ -567,26 +664,25 @@ Les faux positifs sont nombreux : pour P1 à 10 %, 2 841 lignes empoisonnées so
 
 ### Livrables
 
-- [Notes et analyse complète](notes/semaine7.md).
-- `experiments/mitigation_week7.py`, `test_mitigation_week7.py`, `check_week7_results.py`, `plot_mitigation_week7.py`.
+- `experiments/complementary/mitigation_week7.py`, `test_mitigation_week7.py`, `check_week7_results.py`, `plot_mitigation_week7.py`.
 - `results/csv/week7_full_comparison.csv` : 48 évaluations, Accuracy, Balanced Accuracy, Precision, Recall, F1, ROC-AUC et différences par rapport à Clean et Poisoned.
 - `results/csv/week7_full_detection.csv` : huit bilans de détection.
 - `results/csv/week7_full_train_audit.csv` et `week7_full_splits.csv` : décisions par observation/configuration et ensembles réservés.
 - `results/csv/week7_full_manifest.json` : versions, paramètres et empreinte du dataset.
 - `results/figures/week7_full_f1_comparison.png`, `week7_full_roc_auc_comparison.png`, `week7_full_detection.png`, `week7_full_removals.png`.
 
-Les fichiers de la première expérience P1 à 10 % sont conservés : `experiments/mitigation_experiments.py`, `test_mitigation_experiments.py`, `plot_week7.py`, `results/csv/week7_p1_10_*.csv`, les trois graphiques initiaux et `notes/week7_mitigation.md`.
+Les fichiers de la première expérience P1 à 10 % sont conservés : `experiments/mitigation_experiments.py`, `test_mitigation_experiments.py`, `plot_week7.py`, `results/csv/week7_p1_10_*.csv`, et les trois graphiques initiaux.
 
 ### Reproduction
 
 Depuis la racine du projet, environnement virtuel activé :
 
 ```powershell
-python -B experiments/test_mitigation.py
+python -B experiments/tests/test_mitigation.py
 python -B -m unittest discover -s experiments -p 'test_mitigation*.py'
-python -B experiments/mitigation_week7.py
-python -B experiments/check_week7_results.py --reference results/csv/week7_p1_10_comparison.csv
-python -B experiments/plot_mitigation_week7.py
+python -B experiments/complementary/mitigation_week7.py
+python -B experiments/validation/check_week7_results.py --reference results/csv/week7_p1_10_comparison.csv
+python -B experiments/visualization/plot_mitigation_week7.py
 ```
 
 Les quatre tests unittest, le test de mitigation existant et les tests existants des attaques ont réussi. Les exports réels ont été vérifiés ; P1 à 10 % reproduit les métriques de la première expérience. Les nouveaux graphiques ont été inspectés visuellement.
@@ -611,7 +707,6 @@ Pour P3 à 10 %, Isolation Forest manque toutes les lignes empoisonnées sur les
 
 ### Résultats et intégrité
 
-- [Analyse finale détaillée](notes/semaine8.md).
 - `results/final/week8/performance_all_seeds.csv` et `performance_summary.csv`.
 - `results/final/week8/detection_all_seeds.csv` et `detection_summary.csv`.
 - `results/final/week8/detection_audit_seed_*.csv.gz`, `test_predictions_seed_*.csv.gz`, `splits_seed_*.csv`.
@@ -637,3 +732,39 @@ python -B experiments/plot_final_results.py --result-dir results/replays/week8
 
 Fashion-MNIST reste une extension facultative séparée, non incluse dans ce gel. Le cœur Bank Marketing est terminé. Les seeds proviennent du même dataset ; les résultats restent descriptifs. La référence propre utilisée par RepeatedBalance et les copies exactes P4 sont des hypothèses favorables qui limitent la généralisation.
 
+
+
+## Organisation des experiences
+
+Les scripts principaux restent dans `experiments/`.
+
+- `complementary/` : experiences complementaires.
+- `visualization/` : production des graphiques.
+- `validation/` : verification des resultats.
+- `tests/` : tests experimentaux.
+
+Les scripts finaux proteges par SHA-256 restent
+a leur emplacement initial afin de conserver
+la reproductibilite de la semaine 8.
+
+Les resultats temporaires dans `results/replays/`
+ne sont pas suivis par Git.
+
+Tests de mitigation :
+
+```bash
+python -B -m unittest discover -s experiments/tests -p "test_mitigation*.py" -v
+```
+
+Verification de la semaine 7 :
+
+```bash
+python -B experiments/validation/check_week7_results.py
+```
+
+Verification de la semaine 8 :
+
+```bash
+python -B experiments/check_final_results.py
+python -B experiments/freeze_final_results.py --verify
+```

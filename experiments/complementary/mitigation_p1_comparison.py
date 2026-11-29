@@ -1,5 +1,17 @@
 """Semaine 7 — Comparaison des mitigations P1 à 10 % sur un test propre."""
 
+import sys as _sys
+from pathlib import Path as _Path
+_experiments = _Path(__file__).resolve().parents[1]
+_root = _experiments.parent
+_sys.path[:0] = [
+    str(_experiments),
+    str(_experiments / 'complementary'),
+    str(_root / 'src'),
+    str(_root),
+]
+
+
 import argparse
 import sys
 from pathlib import Path
@@ -30,7 +42,7 @@ def summarize_training_set(y_fit, removed, poisoned):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--project-root", type=Path, default=Path(__file__).resolve().parents[1]
+        "--project-root", type=Path, default=Path(__file__).resolve().parents[2]
     )
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()

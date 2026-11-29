@@ -1,10 +1,23 @@
 """Tests du protocole : isolation du test, OOF, seuil et exports."""
 
+import sys as _sys
+from pathlib import Path as _Path
+_experiments = _Path(__file__).resolve().parents[1]
+_root = _experiments.parent
+_sys.path[:0] = [
+    str(_experiments),
+    str(_experiments / 'complementary'),
+    str(_root / 'src'),
+    str(_root),
+]
+
+
 import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
+from joblib import parallel_backend
 
 import numpy as np
 import pandas as pd
@@ -39,9 +52,10 @@ class ExperimentTests(unittest.TestCase):
                           index=np.arange(1000, 1400))
         original = df.copy(deep=True)
         FITS.clear()
-        results, detection, audit, splits = experiment.run_experiment(
-            df, {"LR": factory, "second_model": factory}, factory,
-        )
+        with parallel_backend("threading", n_jobs=1):
+            results, detection, audit, splits = experiment.run_experiment(
+                df, {"LR": factory, "second_model": factory}, factory,
+            )
         pd.testing.assert_frame_equal(df, original)
         self.assertEqual(splits.split.value_counts().to_dict(),
                          {"train": 280, "validation": 60, "test": 60})
@@ -52,7 +66,7 @@ class ExperimentTests(unittest.TestCase):
         # Chaque observation est exclue d'exactement un entraînement OOF.
         self.assertEqual(len(FITS), 11)
         for row_id in train:
-            self.assertEqual(sum(row_id not in fitted for fitted in FITS[:5]), 1)
+            self.assertEqual(sum(row_id not in fitted for fitted in FITS[2:7]), 1)
         self.assertEqual(int(audit.is_poisoned.sum()), 28)
         np.testing.assert_array_equal(audit.is_removed, audit.suspicion_score > 0.5)
         np.testing.assert_array_equal(audit.is_poisoned, audit.label_clean != audit.label_observed)

@@ -1,4 +1,16 @@
 """Graphiques de la semaine 7, à partir des CSV déjà calculés."""
+
+import sys as _sys
+from pathlib import Path as _Path
+_experiments = _Path(__file__).resolve().parents[1]
+_root = _experiments.parent
+_sys.path[:0] = [
+    str(_experiments),
+    str(_experiments / 'complementary'),
+    str(_root / 'src'),
+    str(_root),
+]
+
 import argparse
 from pathlib import Path
 
@@ -8,7 +20,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 ORDER = ["Clean", "Poisoned", "Cleaned"]
 COLORS = ["#277DA1", "#F8961E", "#43AA8B"]
 

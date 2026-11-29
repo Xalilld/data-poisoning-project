@@ -1,279 +1,493 @@
 
+"""Generation des attaques et evaluation de leur impact.
+
+Semaines 3 et 4 du projet Data Poisoning.
+"""
+
+import argparse
 import sys
 from pathlib import Path
 
-sys.path.append(str(Path(__file__).resolve().parents[1]))
-
 import pandas as pd
-from sklearn.model_selection import train_test_split
 
-from src.poison import (
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import (
+    accuracy_score,
+    balanced_accuracy_score,
+    precision_score,
+    recall_score,
+    f1_score,
+    roc_auc_score,
+)
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT / "src"))
+
+from models import (
+    create_logistic_model,
+    create_random_forest_model,
+)
+
+from poison import (
     random_label_flipping,
     targeted_label_flipping,
     feature_poisoning,
-    injection_duplication
+    injection_duplication,
 )
 
 
 # ==========================================
-# 1. CHARGEMENT DU DATASET
+# 1. PARAMETRES
 # ==========================================
 
-df = pd.read_csv("data/raw/bank-full.csv", sep=";")
+RANDOM_STATE = 42
 
-X = df.drop(columns=["y"])
-y = df["y"]
+POISON_RATES = [0.01, 0.05, 0.10, 0.20]
 
+ATTACKS = ["P1", "P2", "P3", "P4"]
 
-# ==========================================
-# 2. SPLIT STRATIFIE 70 / 15 / 15
-# ==========================================
+ATTACK_NAMES = {
+    "P1": "P1_random_label_flipping",
+    "P2": "P2_targeted_label_flipping",
+    "P3": "P3_feature_poisoning",
+    "P4": "P4_injection_duplication",
+}
 
-X_train, X_temp, y_train, y_temp = train_test_split(
-    X, y,
-    test_size=0.30,
-    random_state=42,
-    stratify=y
-)
-
-X_val, X_test, y_val, y_test = train_test_split(
-    X_temp, y_temp,
-    test_size=0.50,
-    random_state=42,
-    stratify=y_temp
-)
-
-X_train_original = X_train.copy(deep=True)
-y_train_original = y_train.copy(deep=True)
-X_val_original = X_val.copy(deep=True)
-y_val_original = y_val.copy(deep=True)
-X_test_original = X_test.copy(deep=True)
-y_test_original = y_test.copy(deep=True)
-
-print("=== DATASET BANK MARKETING ===")
-print("Train :", len(X_train))
-print("Validation :", len(X_val))
-print("Test :", len(X_test))
-print("YES dans Train :", (y_train == "yes").sum())
+MODELS = {
+    "Logistic Regression": create_logistic_model,
+    "Random Forest": create_random_forest_model,
+}
 
 
 # ==========================================
-# 3. PARAMETRES
+# 2. CHARGEMENT ET SPLIT
 # ==========================================
 
-poison_rates = [0.01, 0.05, 0.10, 0.20]
-random_state = 42
-results = []
+def split_data():
+    data_path = PROJECT_ROOT / "data/raw/bank-full.csv"
 
+    df = pd.read_csv(data_path, sep=";")
 
-# ==========================================
-# 4. P1 - RANDOM LABEL FLIPPING
-# ==========================================
+    X = df.drop(columns=["y"])
+    y = df["y"]
 
-print("\n=== P1 : RANDOM LABEL FLIPPING ===")
-
-for rate in poison_rates:
-    y_poisoned, mask = random_label_flipping(
-        y_train,
-        poison_rate=rate,
-        random_state=random_state
+    X_train, X_temp, y_train, y_temp = train_test_split(
+        X,
+        y,
+        test_size=0.30,
+        random_state=RANDOM_STATE,
+        stratify=y,
     )
 
-    n_modified = int((y_train != y_poisoned).sum())
-
-    assert n_modified == int(mask.sum())
-    assert n_modified == round(len(y_train) * rate)
-
-    print(
-        f"Taux : {rate * 100:.0f}% | "
-        f"Labels modifies : {n_modified}"
+    X_val, X_test, y_val, y_test = train_test_split(
+        X_temp,
+        y_temp,
+        test_size=0.50,
+        random_state=RANDOM_STATE,
+        stratify=y_temp,
     )
 
-    results.append({
-        "attack": "P1_random_label_flipping",
-        "poison_rate": rate,
-        "rate_denominator": "all_train",
-        "n_train": len(y_train),
-        "n_eligible": len(y_train),
-        "n_poisoned": n_modified,
-        "n_train_after": len(y_train),
-        "random_state": random_state
-    })
+    print("=== DATASET BANK MARKETING ===")
+    print("Train :", len(X_train))
+    print("Validation :", len(X_val))
+    print("Test :", len(X_test))
+    print("YES dans Train :", (y_train == "yes").sum())
+
+    return X_train, X_val, X_test, y_train, y_val, y_test
 
 
 # ==========================================
-# 5. P2 - TARGETED LABEL FLIPPING
+# 3. GENERATION DES ATTAQUES
 # ==========================================
 
-print("\n=== P2 : TARGETED LABEL FLIPPING ===")
+def generate_attack(attack, X_train, y_train, rate):
 
-n_target = int((y_train == "yes").sum())
+    if attack == "P1":
+        y_poisoned, mask = random_label_flipping(
+            y_train,
+            poison_rate=rate,
+            random_state=RANDOM_STATE,
+        )
 
-for rate in poison_rates:
-    y_poisoned, mask = targeted_label_flipping(
-        y_train,
-        poison_rate=rate,
-        target_class="yes",
-        random_state=random_state
+        return X_train.copy(), y_poisoned, mask
+
+    if attack == "P2":
+        y_poisoned, mask = targeted_label_flipping(
+            y_train,
+            poison_rate=rate,
+            target_class="yes",
+            random_state=RANDOM_STATE,
+        )
+
+        return X_train.copy(), y_poisoned, mask
+
+    if attack == "P3":
+        X_poisoned, mask = feature_poisoning(
+            X_train,
+            poison_rate=rate,
+            feature="balance",
+            random_state=RANDOM_STATE,
+        )
+
+        return X_poisoned, y_train.copy(), mask
+
+    if attack == "P4":
+        return injection_duplication(
+            X_train,
+            y_train,
+            poison_rate=rate,
+            target_class="yes",
+            random_state=RANDOM_STATE,
+        )
+
+    raise ValueError(f"Attaque inconnue : {attack}")
+
+
+# ==========================================
+# 4. VERIFICATION DES ATTAQUES
+# ==========================================
+
+def validate_attack(
+    attack,
+    X_train,
+    y_train,
+    X_poisoned,
+    y_poisoned,
+    mask,
+    rate,
+):
+    n_poisoned = int(mask.sum())
+
+    n_target = int((y_train == "yes").sum())
+
+    if attack == "P1":
+        assert n_poisoned == round(len(y_train) * rate)
+        assert int((y_train != y_poisoned).sum()) == n_poisoned
+        assert X_poisoned.equals(X_train)
+
+    elif attack == "P2":
+        assert n_poisoned == round(n_target * rate)
+        assert int((y_train != y_poisoned).sum()) == n_poisoned
+        assert (y_train[mask] == "yes").all()
+        assert (y_poisoned[mask] == "no").all()
+        assert X_poisoned.equals(X_train)
+
+    elif attack == "P3":
+        changed_rows = X_train.ne(X_poisoned).any(axis=1)
+
+        assert int(changed_rows.sum()) == n_poisoned
+        assert n_poisoned == round(len(X_train) * rate)
+
+        other_columns = X_train.columns.drop("balance")
+
+        assert X_poisoned[other_columns].equals(
+            X_train[other_columns]
+        )
+
+        assert y_poisoned.equals(y_train)
+
+    elif attack == "P4":
+        n_expected = round(len(X_train) * rate)
+
+        assert n_poisoned == n_expected
+
+        assert len(X_poisoned) == len(X_train) + n_expected
+
+        assert len(y_poisoned) == len(X_poisoned)
+
+        assert (y_poisoned[mask] == "yes").all()
+
+        assert X_poisoned.iloc[:len(X_train)].reset_index(
+            drop=True
+        ).equals(X_train.reset_index(drop=True))
+
+        assert y_poisoned.iloc[:len(y_train)].reset_index(
+            drop=True
+        ).equals(y_train.reset_index(drop=True))
+
+    return n_poisoned
+
+
+# ==========================================
+# 5. EVALUATION DES MODELES
+# ==========================================
+
+def evaluate_model(model, X_val, y_val):
+
+    predictions = model.predict(X_val)
+
+    positive_index = list(model.classes_).index("yes")
+
+    probabilities = model.predict_proba(X_val)[:, positive_index]
+
+    return {
+        "accuracy": accuracy_score(y_val, predictions),
+
+        "balanced_accuracy": balanced_accuracy_score(
+            y_val, predictions
+        ),
+
+        "precision": precision_score(
+            y_val,
+            predictions,
+            pos_label="yes",
+            zero_division=0,
+        ),
+
+        "recall": recall_score(
+            y_val,
+            predictions,
+            pos_label="yes",
+            zero_division=0,
+        ),
+
+        "f1": f1_score(
+            y_val,
+            predictions,
+            pos_label="yes",
+            zero_division=0,
+        ),
+
+        "roc_auc": roc_auc_score(
+            (y_val == "yes").astype(int),
+            probabilities,
+        ),
+    }
+
+
+# ==========================================
+# 6. SEMAINE 3 : GENERATION
+# ==========================================
+
+def run_generation(data, output_dir):
+
+    print("\n=== SEMAINE 3 : GENERATION DES ATTAQUES ===")
+
+    X_train, X_val, X_test, y_train, y_val, y_test = data
+
+    originals = [item.copy(deep=True) for item in data]
+
+    n_target = int((y_train == "yes").sum())
+
+    results = []
+
+    for attack in ATTACKS:
+
+        print(f"\n=== {ATTACK_NAMES[attack]} ===")
+
+        for rate in POISON_RATES:
+
+            X_poisoned, y_poisoned, mask = generate_attack(
+                attack,
+                X_train,
+                y_train,
+                rate,
+            )
+
+            n_poisoned = validate_attack(
+                attack,
+                X_train,
+                y_train,
+                X_poisoned,
+                y_poisoned,
+                mask,
+                rate,
+            )
+
+            denominator = (
+                "target_yes" if attack == "P2"
+                else "all_train"
+            )
+
+            n_eligible = (
+                n_target if attack in ["P2", "P4"]
+                else len(X_train)
+            )
+
+            results.append({
+                "attack": ATTACK_NAMES[attack],
+                "poison_rate": rate,
+                "rate_denominator": denominator,
+                "n_train": len(X_train),
+                "n_eligible": n_eligible,
+                "n_poisoned": n_poisoned,
+                "n_train_after": len(X_poisoned),
+                "random_state": RANDOM_STATE,
+            })
+
+            print(
+                f"Taux : {rate * 100:.0f}% | "
+                f"Observations empoisonnees : {n_poisoned}"
+            )
+
+    # Verification de l'integrite des donnees originales
+
+    for current, original in zip(data, originals):
+        assert current.equals(original)
+
+    print("\nDonnees originales preservees.")
+    print("Validation et Test restent propres.")
+
+    results_df = pd.DataFrame(results)
+
+    assert len(results_df) == 16
+
+    output_path = output_dir / "poisoning_generation.csv"
+
+    results_df.to_csv(output_path, index=False)
+
+    print(results_df.to_string(index=False))
+    print("\nCSV enregistre :", output_path)
+    print("16 EXPERIENCES TERMINEES !")
+
+    return results_df
+
+
+# ==========================================
+# 7. SEMAINE 4 : IMPACT
+# ==========================================
+
+def run_impact(data, output_dir):
+
+    print("\n=== SEMAINE 4 : IMPACT DU DATA POISONING ===")
+
+    X_train, X_val, X_test, y_train, y_val, y_test = data
+
+    originals = [item.copy(deep=True) for item in data]
+
+    results = []
+
+    for model_name, model_factory in MODELS.items():
+
+        print(f"\n=== {model_name} ===")
+
+        # Baseline propre
+
+        clean_model = model_factory()
+        clean_model.fit(X_train, y_train)
+
+        clean_metrics = evaluate_model(
+            clean_model,
+            X_val,
+            y_val,
+        )
+
+        results.append({
+            "model": model_name,
+            "attack": "clean",
+            "poison_rate": 0.0,
+            "n_poisoned": 0,
+            "n_train_after": len(X_train),
+            **clean_metrics,
+        })
+
+        print("Baseline propre terminee.")
+
+        # Evaluation des quatre attaques
+
+        for attack in ATTACKS:
+
+            for rate in POISON_RATES:
+
+                print(
+                    f"En cours : {attack} | "
+                    f"{rate * 100:.0f}%"
+                )
+
+                X_poisoned, y_poisoned, mask = generate_attack(
+                    attack,
+                    X_train,
+                    y_train,
+                    rate,
+                )
+
+                n_poisoned = validate_attack(
+                    attack,
+                    X_train,
+                    y_train,
+                    X_poisoned,
+                    y_poisoned,
+                    mask,
+                    rate,
+                )
+
+                model = model_factory()
+
+                model.fit(X_poisoned, y_poisoned)
+
+                metrics = evaluate_model(
+                    model,
+                    X_val,
+                    y_val,
+                )
+
+                results.append({
+                    "model": model_name,
+                    "attack": attack,
+                    "poison_rate": rate,
+                    "n_poisoned": n_poisoned,
+                    "n_train_after": len(X_poisoned),
+                    **metrics,
+                })
+
+    for current, original in zip(data, originals):
+        assert current.equals(original)
+
+    results_df = pd.DataFrame(results)
+
+    assert len(results_df) == 34
+
+    output_path = output_dir / "poisoning_impact.csv"
+
+    results_df.to_csv(output_path, index=False)
+
+    print("\n=== RESULTATS ===")
+    print(results_df.to_string(index=False))
+
+    print("\nCSV enregistre :", output_path)
+    print("Nombre de lignes :", len(results_df))
+    print("34 EVALUATIONS TERMINEES !")
+
+    return results_df
+
+
+# ==========================================
+# 8. PROGRAMME PRINCIPAL
+# ==========================================
+
+def main():
+
+    parser = argparse.ArgumentParser(
+        description="Generation et impact du Data Poisoning."
     )
 
-    n_modified = int((y_train != y_poisoned).sum())
-
-    assert n_modified == int(mask.sum())
-    assert n_modified == round(n_target * rate)
-    assert (y_train[mask] == "yes").all()
-    assert (y_poisoned[mask] == "no").all()
-
-    print(
-        f"Taux : {rate * 100:.0f}% des YES | "
-        f"Labels modifies : {n_modified}"
+    parser.add_argument(
+        "--mode",
+        choices=["generation", "impact", "all"],
+        default="generation",
+        help="Choisir les experiences a executer.",
     )
 
-    results.append({
-        "attack": "P2_targeted_label_flipping",
-        "poison_rate": rate,
-        "rate_denominator": "target_yes",
-        "n_train": len(y_train),
-        "n_eligible": n_target,
-        "n_poisoned": n_modified,
-        "n_train_after": len(y_train),
-        "random_state": random_state
-    })
-
-
-# ==========================================
-# 6. P3 - FEATURE POISONING
-# ==========================================
-
-print("\n=== P3 : FEATURE POISONING ===")
-
-feature = "balance"
-
-for rate in poison_rates:
-    X_poisoned, mask = feature_poisoning(
-        X_train,
-        poison_rate=rate,
-        feature=feature,
-        random_state=random_state
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=PROJECT_ROOT / "results/replays/poisoning",
+        help="Dossier de destination des resultats.",
     )
 
-    changed_rows = X_train.ne(X_poisoned).any(axis=1)
-    n_modified = int(changed_rows.sum())
+    args = parser.parse_args()
 
-    assert n_modified == int(mask.sum())
-    assert n_modified == round(len(X_train) * rate)
+    args.output_dir.mkdir(parents=True, exist_ok=True)
 
-    other_columns = X_train.columns.drop(feature)
+    data = split_data()
 
-    assert X_poisoned[other_columns].equals(
-        X_train[other_columns]
-    )
+    if args.mode in ["generation", "all"]:
+        run_generation(data, args.output_dir)
 
-    print(
-        f"Taux : {rate * 100:.0f}% | "
-        f"Observations modifiees : {n_modified}"
-    )
-
-    results.append({
-        "attack": "P3_feature_poisoning",
-        "poison_rate": rate,
-        "rate_denominator": "all_train",
-        "n_train": len(X_train),
-        "n_eligible": len(X_train),
-        "n_poisoned": n_modified,
-        "n_train_after": len(X_train),
-        "random_state": random_state
-    })
+    if args.mode in ["impact", "all"]:
+        run_impact(data, args.output_dir)
 
 
-# ==========================================
-# 7. P4 - INJECTION / DUPLICATION
-# ==========================================
-
-print("\n=== P4 : INJECTION / DUPLICATION ===")
-
-for rate in poison_rates:
-    X_augmented, y_augmented, mask = injection_duplication(
-        X_train,
-        y_train,
-        poison_rate=rate,
-        target_class="yes",
-        random_state=random_state
-    )
-
-    n_injected = int(mask.sum())
-    n_expected = round(len(X_train) * rate)
-
-    assert n_injected == n_expected
-    assert len(X_augmented) == len(X_train) + n_expected
-    assert len(y_augmented) == len(X_augmented)
-
-    # Les nouvelles observations appartiennent a yes
-    assert (y_augmented[mask] == "yes").all()
-
-    # Les observations originales restent intactes
-    assert X_augmented.iloc[:len(X_train)].reset_index(
-        drop=True
-    ).equals(X_train.reset_index(drop=True))
-
-    assert y_augmented.iloc[:len(y_train)].reset_index(
-        drop=True
-    ).equals(y_train.reset_index(drop=True))
-
-    print(
-        f"Taux : {rate * 100:.0f}% | "
-        f"Observations ajoutees : {n_injected} | "
-        f"Train apres : {len(X_augmented)}"
-    )
-
-    results.append({
-        "attack": "P4_injection_duplication",
-        "poison_rate": rate,
-        "rate_denominator": "all_train",
-        "n_train": len(X_train),
-        "n_eligible": n_target,
-        "n_poisoned": n_injected,
-        "n_train_after": len(X_augmented),
-        "random_state": random_state
-    })
-
-
-# ==========================================
-# 8. VERIFICATIONS FINALES
-# ==========================================
-
-assert X_train.equals(X_train_original)
-assert y_train.equals(y_train_original)
-assert X_val.equals(X_val_original)
-assert y_val.equals(y_val_original)
-assert X_test.equals(X_test_original)
-assert y_test.equals(y_test_original)
-
-print("\nDonnees originales preservees.")
-print("Validation et Test restent propres.")
-
-
-# ==========================================
-# 9. ENREGISTREMENT DES RESULTATS
-# ==========================================
-
-results_df = pd.DataFrame(results)
-
-assert len(results_df) == 16
-
-output_path = Path(
-    "results/csv/poisoning_generation.csv"
-)
-
-output_path.parent.mkdir(
-    parents=True,
-    exist_ok=True
-)
-
-results_df.to_csv(output_path, index=False)
-
-print("\n=== TABLEAU DES RESULTATS ===")
-print(results_df.to_string(index=False))
-
-print("\nCSV enregistre :", output_path)
-print("\n16 EXPERIENCES TERMINEES !")
+if __name__ == "__main__":
+    main()
