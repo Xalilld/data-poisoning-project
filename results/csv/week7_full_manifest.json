@@ -1,0 +1,30 @@
+{
+  "data_sha256": "d1513ec63b385506f7cfce9f2c5caa9fe99e7ba4e8c3fa264b3aaf0f849ed32d",
+  "data_filename": "bank-full.csv",
+  "python": "3.14.2",
+  "packages": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.9.1",
+    "cleanlab": "2.9.0"
+  },
+  "seed": 42,
+  "threshold": 0.5,
+  "oof_folds": 5,
+  "attacks": [
+    "P1",
+    "P2"
+  ],
+  "rates": [
+    0.01,
+    0.05,
+    0.1,
+    0.2
+  ],
+  "p2_rate_denominator": "number of clean yes labels in train",
+  "detector": "LogisticRegression OOF inconsistency; score > threshold",
+  "validation_use": "reserved, unused; no tuning",
+  "evaluation": "same clean test",
+  "clean_baselines": "fit once per model and reused across all configurations",
+  "scope": "label-flipping mitigation P1/P2; P3/P4 outside this experiment"
+}

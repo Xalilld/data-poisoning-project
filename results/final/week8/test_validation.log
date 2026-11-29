@@ -1,0 +1,83 @@
+Seed 7 : baseline LogisticRegression
+Seed 7 : baseline RandomForest
+Seed 7 : P1 / 10%
+Seed 7 : P2 / 10%
+Seed 7 : P3 / 10%
+Seed 7 : P4 / 10%
+Calcul des scores OOF (5 plis, train uniquement)...
+Entrainement : LR / Clean
+Entrainement : LR / Poisoned
+Entrainement : LR / Cleaned
+Entrainement : second_model / Clean
+Entrainement : second_model / Poisoned
+Entrainement : second_model / Cleaned
+CSV : C:\Users\ibrad\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{8616e1ae-10b1-4f2c-a429-835c03b6e64d}\Temp\tmp__068v0h\week7_p1_10_comparison.csv
+CSV : C:\Users\ibrad\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{8616e1ae-10b1-4f2c-a429-835c03b6e64d}\Temp\tmp__068v0h\week7_p1_10_detection.csv
+CSV : C:\Users\ibrad\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{8616e1ae-10b1-4f2c-a429-835c03b6e64d}\Temp\tmp__068v0h\week7_p1_10_train_audit.csv
+CSV : C:\Users\ibrad\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{8616e1ae-10b1-4f2c-a429-835c03b6e64d}\Temp\tmp__068v0h\week7_p1_10_splits.csv
+       model scenario  accuracy   f1  recall  roc_auc
+          LR    Clean  1.000000 1.00     1.0      1.0
+          LR Poisoned  0.966667 0.95     1.0      1.0
+          LR  Cleaned  1.000000 1.00     1.0      1.0
+second_model    Clean  1.000000 1.00     1.0      1.0
+second_model Poisoned  0.966667 0.95     1.0      1.0
+second_model  Cleaned  1.000000 1.00     1.0      1.0
+Baseline propre : LR
+Baseline propre : second
+
+P1 / 1% : OOF sur train
+  LR / Poisoned
+  LR / Cleaned
+  second / Poisoned
+  second / Cleaned
+
+P1 / 5% : OOF sur train
+  LR / Poisoned
+  LR / Cleaned
+  second / Poisoned
+  second / Cleaned
+
+P1 / 10% : OOF sur train
+  LR / Poisoned
+  LR / Cleaned
+  second / Poisoned
+  second / Cleaned
+
+P1 / 20% : OOF sur train
+  LR / Poisoned
+  LR / Cleaned
+  second / Poisoned
+  second / Cleaned
+
+P2 / 1% : OOF sur train
+  LR / Poisoned
+  LR / Cleaned
+  second / Poisoned
+  second / Cleaned
+
+P2 / 5% : OOF sur train
+  LR / Poisoned
+  LR / Cleaned
+  second / Poisoned
+  second / Cleaned
+
+P2 / 10% : OOF sur train
+  LR / Poisoned
+  LR / Cleaned
+  second / Poisoned
+  second / Cleaned
+
+P2 / 20% : OOF sur train
+  LR / Poisoned
+  LR / Cleaned
+  second / Poisoned
+  second / Cleaned
+CSV : C:\Users\ibrad\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{8616e1ae-10b1-4f2c-a429-835c03b6e64d}\Temp\tmphl2yt2o7\week7_full_comparison.csv
+CSV : C:\Users\ibrad\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{8616e1ae-10b1-4f2c-a429-835c03b6e64d}\Temp\tmphl2yt2o7\week7_full_detection.csv
+CSV : C:\Users\ibrad\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{8616e1ae-10b1-4f2c-a429-835c03b6e64d}\Temp\tmphl2yt2o7\week7_full_train_audit.csv
+CSV : C:\Users\ibrad\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{8616e1ae-10b1-4f2c-a429-835c03b6e64d}\Temp\tmphl2yt2o7\week7_full_splits.csv
+........
+----------------------------------------------------------------------
+Ran 8 tests in 4.757s
+
+OK

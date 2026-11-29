@@ -274,3 +274,80 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# ============================================================
+# Compatibilité avec les expériences complètes de semaine 7
+# ============================================================
+
+FOLDS = 5
+
+MODELS = {
+    "Logistic Regression": create_logistic_model,
+    "Random Forest": create_random_forest_model,
+}
+
+
+def split_data(df):
+    """Sépare les données en train, validation et test."""
+
+    X = df.drop(columns=["y"])
+    y = df["y"]
+
+    X_train, X_temp, y_train, y_temp = train_test_split(
+        X,
+        y,
+        test_size=0.30,
+        stratify=y,
+        random_state=SEED,
+    )
+
+    X_val, X_test, y_val, y_test = train_test_split(
+        X_temp,
+        y_temp,
+        test_size=0.50,
+        stratify=y_temp,
+        random_state=SEED,
+    )
+
+    return X_train, X_val, X_test, y_train, y_val, y_test
+
+
+def oof_scores(X_train, y_train, detector_factory=create_logistic_model):
+    """Calcule les scores de suspicion hors échantillon."""
+
+    cv = StratifiedKFold(
+        n_splits=FOLDS,
+        shuffle=True,
+        random_state=SEED,
+    )
+
+    probabilities = cross_val_predict(
+        detector_factory(),
+        X_train,
+        y_train,
+        cv=cv,
+        method="predict_proba",
+        n_jobs=-1,
+    )
+
+    return compute_inconsistency_scores(y_train, probabilities)
+
+
+def evaluate(model, X_test, y_test):
+    """Évalue un modèle déjà entraîné sur le test propre."""
+
+    predictions = model.predict(X_test)
+    yes_index = list(model.classes_).index("yes")
+    probabilities = model.predict_proba(X_test)[:, yes_index]
+
+    y_true = (y_test == "yes").astype(int)
+    y_pred = (predictions == "yes").astype(int)
+
+    return {
+        "accuracy": accuracy_score(y_true, y_pred),
+        "balanced_accuracy": balanced_accuracy_score(y_true, y_pred),
+        "precision": precision_score(y_true, y_pred, zero_division=0),
+        "recall": recall_score(y_true, y_pred, zero_division=0),
+        "f1": f1_score(y_true, y_pred, zero_division=0),
+        "roc_auc": roc_auc_score(y_true, probabilities),
+    }

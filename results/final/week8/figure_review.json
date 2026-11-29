@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "figures_reviewed": 9,
+  "formats": [
+    "png",
+    "pdf"
+  ],
+  "review": "Nine PNG renders visually inspected in a contact sheet: axes, legends, titles, labels, uncertainty captions, and confusion counts checked. PDFs generated from the same figures."
+}

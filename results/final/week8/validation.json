@@ -1,0 +1,120 @@
+{
+  "status": "PASS",
+  "performance_rows": 240,
+  "detection_rows": 84,
+  "seeds": [
+    42,
+    7,
+    2026
+  ],
+  "legacy_comparisons": [
+    {
+      "reference": "week7",
+      "seed": 42,
+      "metric": "accuracy",
+      "max_abs_difference": 0.0,
+      "status": "PASS"
+    },
+    {
+      "reference": "week7",
+      "seed": 42,
+      "metric": "balanced_accuracy",
+      "max_abs_difference": 0.0,
+      "status": "PASS"
+    },
+    {
+      "reference": "week7",
+      "seed": 42,
+      "metric": "precision",
+      "max_abs_difference": 0.0,
+      "status": "PASS"
+    },
+    {
+      "reference": "week7",
+      "seed": 42,
+      "metric": "recall",
+      "max_abs_difference": 0.0,
+      "status": "PASS"
+    },
+    {
+      "reference": "week7",
+      "seed": 42,
+      "metric": "f1",
+      "max_abs_difference": 0.0,
+      "status": "PASS"
+    },
+    {
+      "reference": "week7",
+      "seed": 42,
+      "metric": "roc_auc",
+      "max_abs_difference": 0.0,
+      "status": "PASS"
+    },
+    {
+      "reference": "week6_model_comparison.csv",
+      "seed": 42,
+      "metric": "precision",
+      "max_abs_difference": 0.0,
+      "status": "PASS"
+    },
+    {
+      "reference": "week6_model_comparison.csv",
+      "seed": 42,
+      "metric": "recall",
+      "max_abs_difference": 0.0,
+      "status": "PASS"
+    },
+    {
+      "reference": "week6_model_comparison.csv",
+      "seed": 42,
+      "metric": "f1",
+      "max_abs_difference": 0.0,
+      "status": "PASS"
+    },
+    {
+      "reference": "week6_model_comparison.csv",
+      "seed": 42,
+      "metric": "average_precision",
+      "max_abs_difference": 0.0,
+      "status": "PASS"
+    },
+    {
+      "reference": "detection_p3_fixed.csv",
+      "seed": 42,
+      "metric": "precision",
+      "max_abs_difference": 0.0,
+      "status": "PASS"
+    },
+    {
+      "reference": "detection_p3_fixed.csv",
+      "seed": 42,
+      "metric": "recall",
+      "max_abs_difference": 0.0,
+      "status": "PASS"
+    },
+    {
+      "reference": "detection_p3_fixed.csv",
+      "seed": 42,
+      "metric": "f1",
+      "max_abs_difference": 0.0,
+      "status": "PASS"
+    },
+    {
+      "reference": "detection_p3_fixed.csv",
+      "seed": 42,
+      "metric": "average_precision",
+      "max_abs_difference": 0.0,
+      "status": "PASS"
+    }
+  ],
+  "checks": [
+    "source data hash",
+    "split labels and disjoint row IDs",
+    "explicit seeds",
+    "attack replay and P4 lineage",
+    "audit confusion matrices",
+    "fixed threshold",
+    "all metrics recomputed from saved test predictions",
+    "summary tables and paired deltas"
+  ]
+}

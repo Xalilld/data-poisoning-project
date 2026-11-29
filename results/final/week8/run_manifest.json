@@ -1,0 +1,28 @@
+{
+  "data_sha256": "d1513ec63b385506f7cfce9f2c5caa9fe99e7ba4e8c3fa264b3aaf0f849ed32d",
+  "data_filename": "bank-full.csv",
+  "python": "3.14.2",
+  "packages": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.9.1",
+    "cleanlab": "2.9.0",
+    "matplotlib": "3.11.2"
+  },
+  "source_sha256": {
+    "experiments/final_experiments.py": "537161a9f0b30d49043e99db2368723ebb3a1b40578461284b602f64decc4229",
+    "src/data.py": "629525e570e1ca936fe9c3e1a851df9cb07bb1e1efa2c1b50253d5d528d5b25b",
+    "src/detect.py": "8b4e40a813d1c257d886903aa91d9f715db90bd736818d5294a121478e595e1e",
+    "src/detection.py": "2ed0a85ad4779075810b11932cd69aac9d62ee648bac94cde40760375c143e3e",
+    "src/detection_duplicates.py": "d5739e7ec598556020fc37de129459e34d9592b304fbbce30db05d5f03f36b03",
+    "src/detection_features.py": "0eb9dbcdfeaf1d5f8059ca6493b7ce09c7f79b088a83127f4bce2c901e235c43",
+    "src/detection_repeated_values.py": "6b874cc35d5c0ac0fa0666d53a6e61498c9e4facd13c8a1b82f1a2f518ef15eb",
+    "src/explore_data.py": "8f76b736edf92fb51f65a76daf2952744806e7c5538c2ea2e42d710e0f6d6dae",
+    "src/mitigation.py": "1842aae696e64b8f6dd202598ff84736644564499dfa974fd5320647844f52b5",
+    "src/models.py": "3f2658e43100ea3172988ab480e106516e5642e8511c63349f0fb339ede717d4",
+    "src/poison.py": "ee733f6d37195ec1d32c1f4bb4e1e071451127a7a074bbd8325dbe68e496ce15",
+    "src/preprocessing.py": "17c3fd823f40cfc1cd7dc217a4b1e57e53faaeab6188d054919db8b281522e95"
+  },
+  "scope": "P1-P4 impact/detection; P1/P2 cleaning with fixed inconsistency > 0.5",
+  "status": "computed, awaiting independent checks and error analysis"
+}

@@ -1,0 +1,2 @@
+attack,poison_rate,seed,detector,oof_folds,threshold,n_train,n_validation,n_test,evaluation_split,n_poisoned,n_removed,n_true_removed,n_clean_removed,n_poisoned_remaining,precision,recall,f1,average_precision
+P1,0.1,42,LogisticRegression_OOF_inconsistency,5,0.5,31647,6782,6782,test_clean,3165,5653,2841,2812,324,0.5025650097293473,0.8976303317535546,0.6443638013154911,0.8084826312332734

@@ -1,0 +1,37 @@
+{
+  "seeds": [
+    42,
+    7,
+    2026
+  ],
+  "rates": [
+    0.01,
+    0.05,
+    0.1,
+    0.2
+  ],
+  "attacks": [
+    "P1",
+    "P2",
+    "P3",
+    "P4"
+  ],
+  "models": [
+    "LogisticRegression",
+    "RandomForest"
+  ],
+  "split": [
+    0.7,
+    0.15,
+    0.15
+  ],
+  "oof_folds": 5,
+  "threshold": 0.5,
+  "isolation_contamination": 0.05,
+  "repeated_min_frequency": 20,
+  "cleanlab_n_jobs": 1,
+  "p2_target": "yes",
+  "p4_target": "yes",
+  "cleaning": "P1/P2 only, Inconsistency score strictly > 0.50",
+  "validation_use": "reserved, unused; no tuning"
+}
